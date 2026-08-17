@@ -23,16 +23,34 @@ const ExamTimerBlock = injectIntl(({ intl }) => {
   const [isShowMore, showMore, showLess] = useToggle(false);
   const [alertVariant, setAlertVariant] = useState('info');
   const [timeReachedNull, setTimeReachedNull] = useState(false);
+  const [srAnnouncement, setSrAnnouncement] = useState('');
   const dispatch = useDispatch();
 
   if (!attempt || !IS_STARTED_STATUS(attempt.attempt_status)) {
     return null;
   }
 
-  const onLowTime = () => setAlertVariant('warning');
-  const onCriticalLowTime = () => setAlertVariant('danger');
-  const onTimeReachedNull = () => setTimeReachedNull(true);
-
+const onLowTime = () => {
+  setAlertVariant('warning');
+  setSrAnnouncement(intl.formatMessage({
+    id: 'exam.aria.timeLow',
+    defaultMessage: '20% of exam time remaining.',
+  }));
+};
+const onCriticalLowTime = () => {
+  setAlertVariant('danger');
+  setSrAnnouncement(intl.formatMessage({
+    id: 'exam.aria.timeCriticallyLow',
+    defaultMessage: '5% of exam time remaining.',
+  }));
+};
+const onTimeReachedNull = () => {
+  setTimeReachedNull(true);
+  setSrAnnouncement(intl.formatMessage({
+    id: 'exam.aria.timeUp',
+    defaultMessage: 'Time is up.',
+  }));
+};
   const handleEndExamClick = () => {
     // if timer reached 00:00 submit exam right away
     // instead of trying to move user to ready_to_submit page
@@ -45,24 +63,27 @@ const ExamTimerBlock = injectIntl(({ intl }) => {
     // }
   };
 
-  useEffect(() => {
-    Emitter.once(TIMER_IS_LOW, onLowTime);
-    Emitter.once(TIMER_IS_CRITICALLY_LOW, onCriticalLowTime);
-    Emitter.once(TIMER_LIMIT_REACHED, () => dispatch(expireExam()));
-    Emitter.once(TIMER_REACHED_NULL, onTimeReachedNull);
+const onLimitReached = () => dispatch(expireExam());
 
-    return () => {
-      Emitter.off(TIMER_IS_LOW, onLowTime);
-      Emitter.off(TIMER_IS_CRITICALLY_LOW, onCriticalLowTime);
-      Emitter.off(TIMER_LIMIT_REACHED, () => dispatch(expireExam()));
-      Emitter.off(TIMER_REACHED_NULL, onTimeReachedNull);
-    };
+useEffect(() => {
+  Emitter.once(TIMER_IS_LOW, onLowTime);
+  Emitter.once(TIMER_IS_CRITICALLY_LOW, onCriticalLowTime);
+  Emitter.once(TIMER_LIMIT_REACHED, onLimitReached);
+  Emitter.once(TIMER_REACHED_NULL, onTimeReachedNull);
+
+  return () => {
+    Emitter.off(TIMER_IS_LOW, onLowTime);
+    Emitter.off(TIMER_IS_CRITICALLY_LOW, onCriticalLowTime);
+    Emitter.off(TIMER_LIMIT_REACHED, onLimitReached);
+    Emitter.off(TIMER_REACHED_NULL, onTimeReachedNull);
+  };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch]);
+}, [dispatch]);
 
   return (
     <TimerProvider>
       <Alert variant={alertVariant}>
+        <span className="sr-only" aria-live="polite" aria-atomic="true">{srAnnouncement}</span>
         <div
           className="d-flex justify-content-between flex-column flex-lg-row align-items-start"
           data-testid="exam-timer"

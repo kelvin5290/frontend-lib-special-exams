@@ -13,18 +13,18 @@ const CountDownTimer = injectIntl((props) => {
   const timeString = timer.getTimeString();
   const [isShowTimer, showTimer, hideTimer] = useToggle(true);
   const { intl } = props;
-  const { time_remaining_seconds: timeRemainingSeconds } = props.attempt;
+  // const { time_remaining_seconds: timeRemainingSeconds } = props.attempt;
 
-  const generateAccessbilityString = () => {
-    const humanizedTime = generateHumanizedTime(timeRemainingSeconds);
-    /**
-     * INTL NOTE: At the moment, these strings are NOT internationalized/translated.
-     * The back-end also does not support this either.
-     *
-     * It is TBD if this needs to be implemented
-     */
-    return `you have ${humanizedTime} remaining`;
-  };
+  // const generateAccessbilityString = () => {
+  //   const humanizedTime = generateHumanizedTime(timeRemainingSeconds);
+  //   /**
+  //    * INTL NOTE: At the moment, these strings are NOT internationalized/translated.
+  //    * The back-end also does not support this either.
+  //    *
+  //    * It is TBD if this needs to be implemented
+  //    */
+  //   return `you have ${humanizedTime} remaining`;
+  // };
 
   return (
     <div
@@ -35,9 +35,9 @@ const CountDownTimer = injectIntl((props) => {
         id="exam.examTimer.text"
         defaultMessage="Assessment remaining time: "
       />
-      <span className="sr-only timer-announce" aria-live="assertive">
+      {/* <span className="sr-only timer-announce" aria-live="assertive">
         {generateAccessbilityString()}
-      </span>
+      </span> */}
       {isShowTimer && timeString}
       <span
         className="pl-2 d-flex flex-column justify-content-center"
