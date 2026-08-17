@@ -31,17 +31,19 @@ var CountDownTimer = (0, _i18n.injectIntl)(function (props) {
     showTimer = _useToggle2[1],
     hideTimer = _useToggle2[2];
   var intl = props.intl;
-  var timeRemainingSeconds = props.attempt.time_remaining_seconds;
-  var generateAccessbilityString = function generateAccessbilityString() {
-    var humanizedTime = (0, _helpers.generateHumanizedTime)(timeRemainingSeconds);
-    /**
-     * INTL NOTE: At the moment, these strings are NOT internationalized/translated.
-     * The back-end also does not support this either.
-     *
-     * It is TBD if this needs to be implemented
-     */
-    return "you have ".concat(humanizedTime, " remaining");
-  };
+  // const { time_remaining_seconds: timeRemainingSeconds } = props.attempt;
+
+  // const generateAccessbilityString = () => {
+  //   const humanizedTime = generateHumanizedTime(timeRemainingSeconds);
+  //   /**
+  //    * INTL NOTE: At the moment, these strings are NOT internationalized/translated.
+  //    * The back-end also does not support this either.
+  //    *
+  //    * It is TBD if this needs to be implemented
+  //    */
+  //   return `you have ${humanizedTime} remaining`;
+  // };
+
   return /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
     className: "exam-timer-clock d-flex justify-content-between",
     style: {
@@ -50,10 +52,6 @@ var CountDownTimer = (0, _i18n.injectIntl)(function (props) {
     children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(_i18n.FormattedMessage, {
       id: "exam.examTimer.text",
       defaultMessage: "Assessment remaining time: "
-    }), /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
-      className: "sr-only timer-announce",
-      "aria-live": "assertive",
-      children: generateAccessbilityString()
     }), isShowTimer && timeString, /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
       className: "pl-2 d-flex flex-column justify-content-center",
       id: "toggle_timer",

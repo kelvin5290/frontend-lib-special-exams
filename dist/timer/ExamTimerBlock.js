@@ -45,18 +45,34 @@ var ExamTimerBlock = (0, _i18n.injectIntl)(function (_ref) {
     _useState4 = _slicedToArray(_useState3, 2),
     timeReachedNull = _useState4[0],
     setTimeReachedNull = _useState4[1];
+  var _useState5 = (0, _react.useState)(''),
+    _useState6 = _slicedToArray(_useState5, 2),
+    srAnnouncement = _useState6[0],
+    setSrAnnouncement = _useState6[1];
   var dispatch = (0, _reactRedux.useDispatch)();
   if (!attempt || !(0, _constants.IS_STARTED_STATUS)(attempt.attempt_status)) {
     return null;
   }
   var onLowTime = function onLowTime() {
-    return setAlertVariant('warning');
+    setAlertVariant('warning');
+    setSrAnnouncement(intl.formatMessage({
+      id: 'exam.aria.timeLow',
+      defaultMessage: '20% of exam time remaining.'
+    }));
   };
   var onCriticalLowTime = function onCriticalLowTime() {
-    return setAlertVariant('danger');
+    setAlertVariant('danger');
+    setSrAnnouncement(intl.formatMessage({
+      id: 'exam.aria.timeCriticallyLow',
+      defaultMessage: '5% of exam time remaining.'
+    }));
   };
   var onTimeReachedNull = function onTimeReachedNull() {
-    return setTimeReachedNull(true);
+    setTimeReachedNull(true);
+    setSrAnnouncement(intl.formatMessage({
+      id: 'exam.aria.timeUp',
+      defaultMessage: 'Time is up.'
+    }));
   };
   var handleEndExamClick = function handleEndExamClick() {
     // if timer reached 00:00 submit exam right away
@@ -70,27 +86,31 @@ var ExamTimerBlock = (0, _i18n.injectIntl)(function (_ref) {
     // }
   };
 
+  var onLimitReached = function onLimitReached() {
+    return dispatch((0, _data.expireExam)());
+  };
   (0, _react.useEffect)(function () {
     _data.Emitter.once(_events.TIMER_IS_LOW, onLowTime);
     _data.Emitter.once(_events.TIMER_IS_CRITICALLY_LOW, onCriticalLowTime);
-    _data.Emitter.once(_events.TIMER_LIMIT_REACHED, function () {
-      return dispatch((0, _data.expireExam)());
-    });
+    _data.Emitter.once(_events.TIMER_LIMIT_REACHED, onLimitReached);
     _data.Emitter.once(_events.TIMER_REACHED_NULL, onTimeReachedNull);
     return function () {
       _data.Emitter.off(_events.TIMER_IS_LOW, onLowTime);
       _data.Emitter.off(_events.TIMER_IS_CRITICALLY_LOW, onCriticalLowTime);
-      _data.Emitter.off(_events.TIMER_LIMIT_REACHED, function () {
-        return dispatch((0, _data.expireExam)());
-      });
+      _data.Emitter.off(_events.TIMER_LIMIT_REACHED, onLimitReached);
       _data.Emitter.off(_events.TIMER_REACHED_NULL, onTimeReachedNull);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch]);
   return /*#__PURE__*/(0, _jsxRuntime.jsx)(_TimerProvider["default"], {
-    children: /*#__PURE__*/(0, _jsxRuntime.jsx)(_paragon.Alert, {
+    children: /*#__PURE__*/(0, _jsxRuntime.jsxs)(_paragon.Alert, {
       variant: alertVariant,
-      children: /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
+      children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
+        className: "sr-only",
+        "aria-live": "polite",
+        "aria-atomic": "true",
+        children: srAnnouncement
+      }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
         className: "d-flex justify-content-between flex-column flex-lg-row align-items-start",
         "data-testid": "exam-timer",
         children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("div", {
@@ -114,7 +134,7 @@ var ExamTimerBlock = (0, _i18n.injectIntl)(function (_ref) {
             })
           })
         })]
-      })
+      })]
     })
   });
 });
